@@ -12,7 +12,7 @@ uniform sampler2D dye;uniform float n;
 float tx(vec2 u){vec4 c=texture2D(dye,u);return c.r+c.g/255.;}
 float ink(vec2 p){vec2 u=(p/1.1+.5)*n-.5,i=floor(u),f=u-i;vec2 w0=(1.-f)*(1.-f)*(1.-f)/6.,w1=(4.-6.*f*f+3.*f*f*f)/6.,w3=f*f*f/6.,w2=1.-w0-w1-w3,a=w0+w1,b=w2+w3,o=(i-.5+w1/a)/n,q=(i+1.5+w3/b)/n;return a.y*(a.x*tx(o)+b.x*tx(vec2(q.x,o.y)))+b.y*(a.x*tx(vec2(o.x,q.y))+b.x*tx(q));}
 // stars keep their size in screen pixels, so they stay pin sharp on any display
-vec3 stars(vec2 p,float n,float keep,float r,float px){vec2 g=p*n,i=floor(g),f=fract(g);vec2 k=h2(i);if(h1(i+91.7)>keep)return vec3(0.);vec2 d=(f-(.2+.6*k))/n/px;float l=length(d),b=.45+.55*h1(i+5.1),tw=.78+.22*sin(t*(1.+3.*k.x)+k.y*40.);vec3 c=mix(vec3(.72,.84,1.),vec3(1.,.86,.70),step(.72,k.y));float core=smoothstep(r+.6,r-.6,l),halo=exp(-l*l/(r*r*9.))*.22;float ray=r>1.5?(exp(-abs(d.x)*1.3)*exp(-abs(d.y)*.16)+exp(-abs(d.y)*1.3)*exp(-abs(d.x)*.16))*.75:0.;return c*(core+halo+ray)*b*tw;}
+vec3 stars(vec2 p,float n,float keep,float r,float px){/* every layer is turned and pushed about, thinner in some places than others, with few bright stars and many faint ones, so no rows show */float an=n*.37;p=mat2(cos(an),sin(an),-sin(an),cos(an))*p;vec2 g=p*n;g.x+=.5*mod(floor(g.y),2.)+h1(vec2(floor(g.y),n))*.9;vec2 i=floor(g),f=fract(g);vec2 k=h2(i);if(h1(i+91.7)>keep*(.25+1.5*ns(p*9.+n)))return vec3(0.);vec2 d=(f-(.10+.80*k))/n/px;float hb=h1(i+5.1),l=length(d),b=.16+1.05*hb*hb*hb,tw=.78+.22*sin(t*(1.+3.*k.x)+k.y*40.);vec3 c=mix(vec3(.72,.84,1.),vec3(1.,.86,.70),step(.72,k.y));float core=smoothstep(r+.6,r-.6,l),halo=exp(-l*l/(r*r*9.))*.22;float ray=r>1.5?(exp(-abs(d.x)*1.3)*exp(-abs(d.y)*.16)+exp(-abs(d.y)*1.3)*exp(-abs(d.x)*.16))*.75:0.;return c*(core+halo+ray)*b*tw;}
 void main(){float asp=res.x/res.y;vec2 q=vec2((v.x-.5)*asp,v.y-.5),p=(q-s.xy)/s.z,uv=p/vec2(.75,1.)+.5,par=ptr-.5;
  float sh=.10*smoothstep(1.05,.2,length((p-vec2(.10,-.02))/vec2(.42,.52)));vec4 bg=vec4(0.,0.,0.,sh);
  if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.){gl_FragColor=bg;return;}
@@ -23,8 +23,8 @@ void main(){float asp=res.x/res.y;vec2 q=vec2((v.x-.5)*asp,v.y-.5),p=(q-s.xy)/s.
   if(f>.25){vec2 g=vec2(ink(p+vec2(px*1.5,0.))-f,ink(p+vec2(0.,px*1.5))-f)/1.5;float in_=clamp((f-.5)/max(length(g),.0015)+.5,0.,1.);
    if(in_>0.){vec2 z=p-par*vec2(.030,.022);float L=dot(k.rgb,vec3(.30,.59,.11));
     vec2 wv=vec2(fb(z*5.+t*.012),fb(z*5.+9.2-t*.010));float n1=fb(z*7.+wv*2.6),n2=fb(z*15.-wv*2.+4.),dust=smoothstep(.34,.66,fb(z*11.+wv*3.4+20.));
-    vec3 u=vec3(.010,.012,.034);u+=vec3(.09,.25,.68)*pow(n1,2.)*2.1;u+=vec3(.30,.20,.62)*pow(n2,3.)*1.1;u+=vec3(.95,.46,.20)*pow(max(n1*n2*2.5-.27,0.),1.5)*1.7;u*=mix(.30,1.12,dust);u*=.42+1.45*smoothstep(.12,.88,L);
-    u+=stars(z,150.,.55,.75,px)*.75+stars(z+3.1,74.,.50,1.05,px)+stars(z+7.7,23.,.34,1.75,px)*1.35;m=mix(m,u*k.a,in_);}}}
+    /* black space: only a breath of silver dust, so the stars stand out sharp and the face is still faintly there */vec3 u=vec3(.55,.60,.68)*(pow(n1,3.)*.42+pow(n2,4.)*.34)*mix(.15,1.,dust);u*=.25+1.5*smoothstep(.15,.9,L);u+=vec3(.006,.007,.009);
+    u+=stars(z,170.,.62,.72,px)*1.1+stars(z+3.1,82.,.50,1.10,px)*1.5+stars(z+7.7,24.,.40,1.85,px)*1.9;m=mix(m,u*k.a,in_);}}}
  gl_FragColor=vec4(m,k.a+sh*(1.-k.a));}`;
 // the ink itself: a small moving-liquid simulation that lives on the statue. The hand pushes it (each push is a pair of whirls, so nothing is squeezed or lost), and it melts back unevenly.
 const FM=`precision highp float;varying vec2 v;uniform sampler2D dye;uniform vec4 I[8];uniform vec2 a,b;uniform float r,k,t,dt;
