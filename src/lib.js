@@ -4,10 +4,12 @@ export const P={x:innerWidth*.7,y:innerHeight*.4,at:-1e9,in:false};
 addEventListener('pointermove',e=>{P.x=e.clientX;P.y=e.clientY;P.at=performance.now();P.in=true},{passive:true});
 document.documentElement.addEventListener('pointerleave',()=>P.in=false);for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerType!=='mouse')P.in=false});
 /* weak phones and laptops start lighter; anything that still struggles is made lighter while it runs */
-const n_=navigator;export const lite=(n_.hardwareConcurrency||8)<=4||(n_.deviceMemory||8)<=4||!!n_.connection?.saveData;export const Q={k:lite?.8:1};export const dpr=m=>Math.max(.6,Math.min(devicePixelRatio||1,lite?Math.min(m,1.25):m)*Q.k);
+const n_=navigator;export const lite=(n_.hardwareConcurrency||8)<=4||(n_.deviceMemory||8)<=4||!!n_.connection?.saveData;export const Q={k:lite?.8:1};export const phone=matchMedia('(pointer:coarse)').matches;export const dpr=m=>Math.max(.6,Math.min(devicePixelRatio||1,lite?Math.min(m,1.25):phone?Math.min(m,1.5):m)*Q.k);
 let gl_=0,ga=0,gn=0;const watch=n=>{const d=n-gl_;gl_=n;if(d>0&&d<250){ga+=d;if(++gn===50){if(ga/50>23&&Q.k>.55)Q.k=Math.max(.55,Q.k*.85);ga=gn=0}}};
 /* sizes are measured once and remembered until the layout really changes, so a frame never has to stop and re-measure the page */
-export const V={y:0,n:0,ver:0},first={f:null};const bx=new Map();const stale=()=>{V.ver++;bx.clear()};addEventListener('resize',stale);new ResizeObserver(stale).observe(document.documentElement);
+export const V={y:0,n:0,ver:0,W:innerWidth,H:innerHeight},first={f:null};
+/* the height with the phone's address bar hidden. It stays the same while the bar slides in and out, so scrolling never rebuilds anything */
+const pb=document.createElement('div');pb.style.cssText='position:fixed;top:0;left:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none';document.documentElement.append(pb);const tall=()=>pb.offsetHeight||innerHeight;V.H=tall();const sz=new Set();export const onSize=f=>{sz.add(f);return()=>sz.delete(f)};const bx=new Map();const stale=()=>{V.ver++;bx.clear()};addEventListener('resize',()=>{const h=tall(),w=innerWidth;if(h===V.H&&w===V.W)return;V.H=h;V.W=w;stale();sz.forEach(f=>f())});new ResizeObserver(stale).observe(document.documentElement);
 export function box(e){let b=bx.get(e);if(!b){const r=e.getBoundingClientRect();b={t:r.top+scrollY,l:r.left,w:r.width,h:r.height};bx.set(e,b)}const top=b.t-V.y;return{top,bottom:top+b.h,left:b.l,right:b.l+b.w,width:b.w,height:b.h}}
 /* true while an element is on or close to the screen; the browser works this out by itself */
 const seen=new WeakMap(),io=new IntersectionObserver(l=>l.forEach(x=>seen.set(x.target,x.isIntersecting)),{rootMargin:'80px'});export const shown=e=>{if(!seen.has(e)){seen.set(e,true);io.observe(e)}return seen.get(e)};
@@ -15,7 +17,7 @@ export const light=()=>lite||Q.k<.8;
 /* while the opening plays the page underneath rests, and the heavy drawings wait until it is over */
 const wt=[];export const hold={on:document.documentElement.classList.contains('intro'),busy:document.documentElement.classList.contains('intro'),go(){hold.on=false},end(){hold.on=hold.busy=false;wt.splice(0).forEach(([f,ms])=>setTimeout(f,ms*.3))}};export const later=(f,ms)=>hold.busy?(wt.push([f,ms]),0):setTimeout(f,ms);
 /* where the statue stands when the page is at the top */
-export const spot=(W,H)=>{const as=W/H,mob=as<.8,S=[mob?.02:as*.19,mob?-.5+Math.min(.72,as*1.46)*.5-.01:-.066,mob?Math.min(.72,as*1.46):.93],h=S[2]*H;return{S,x:W/2+S[0]*H-h*.375,y:H*(.5-S[1])-h/2,w:h*.75,h}};
+export const spot=(W,H)=>{const as=W/H,mob=as<.8,/* on phones the statue starts under the words */k=Math.min(.72,as*1.46,1-(84+2.08*Math.min(W*.255,H*.12))/H),S=[mob?.02:as*.19,mob?-.5+k*.5-.01:-.066,mob?k:.93],h=S[2]*H;return{S,x:W/2+S[0]*H-h*.375,y:H*(.5-S[1])-h/2,w:h*.75,h}};
 const subs=new Set();let on=false;export function tick(f){subs.add(f);if(!on){on=true;const k=n=>{if(hold.on){requestAnimationFrame(k);return}if(!hold.busy)watch(n);first.f?.(n);V.y=scrollY;V.n++;subs.forEach(s=>s(n));requestAnimationFrame(k)};requestAnimationFrame(k)}return()=>subs.delete(f)}
 /* ---- the golden rectangle, shared by the statue canvas and the drawing on top of it ---- */
 export const PH=(1+Math.sqrt(5))/2,GS={p:0};
