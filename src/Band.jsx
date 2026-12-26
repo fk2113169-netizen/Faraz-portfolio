@@ -1,0 +1,4 @@
+import {useEffect,useRef} from 'react';import {box,V,tick,still} from './lib';
+// a line of moving words that speeds up, and turns round, with the scroll
+export default function Band({text}){const w=useRef(),t=useRef();useEffect(()=>{let x=0,l=0,v=0,y=0,d=-1,ver=-1,one=1;return tick(n=>{const dt=Math.min(.05,(n-l)/1000);l=n;const dy=V.y-y;y=V.y;const r=box(w.current);if(r.bottom<0||r.top>innerHeight||still)return;if(ver!==V.ver){ver=V.ver;one=t.current.firstChild.offsetWidth||1}v+=(dy/(dt*1000||16)-v)*.12;if(Math.abs(v)>.15)d=v>0?-1:1;x=(x+d*(70+Math.min(6,Math.abs(v))*70)*dt)%one;t.current.style.transform=`translate3d(${(x>0?x-one:x).toFixed(1)}px,0,0)`})},[]);
+ return <div className="vel" ref={w}><div ref={t} aria-label={text}>{[...Array(9)].map((_,i)=><span key={i} aria-hidden="true">{text}&nbsp;</span>)}</div></div>}

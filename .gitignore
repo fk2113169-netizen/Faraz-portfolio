@@ -16,6 +16,7 @@ Thumbs.db
 .env.local
 .env.*.local
 dist/
+single/
 node_modules/
 .vercel
 

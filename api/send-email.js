@@ -1,118 +1,47 @@
-const nodemailer = require('nodemailer');
-const { Resend } = require('resend');
+// Receives the "Say hi" form and passes it to my inbox through Resend.
+// Needs RESEND_API_KEY in the Vercel project settings.
+const TO = 'farazahm54@gmail.com';
+const clean = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
-module.exports = async (req, res) => {
-    // Enable CORS
-    res.setHeader('Access-Control-Allow-Credentials', true);
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
-    res.setHeader(
-        'Access-Control-Allow-Headers',
-        'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version'
-    );
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return res.status(405).json({ success: false, error: 'Method Not Allowed' });
+  }
 
-    // Handle OPTIONS request (CORS preflight)
-    if (req.method === 'OPTIONS') {
-        res.status(200).end();
-        return;
-    }
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const name = clean(body.name, 120).replace(/[\r\n]+/g, ' ');
+  const email = clean(body.email, 200);
+  const message = clean(body.message, 5000);
+  const time = clean(body.time, 60) || new Date().toISOString();
 
-    if (req.method !== 'POST') {
-        return res.status(405).json({ success: false, error: 'Method Not Allowed' });
-    }
+  if (!name || !email || !message) return res.status(400).json({ success: false, error: 'Missing required fields' });
+  if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) return res.status(400).json({ success: false, error: 'Please check the email address' });
 
-    const { name, email, message, time } = req.body;
+  const key = process.env.RESEND_API_KEY;
+  if (!key) {
+    console.error('RESEND_API_KEY is missing');
+    return res.status(500).json({ success: false, error: 'Email is not set up' });
+  }
 
-    if (!name || !email || !message) {
-        return res.status(400).json({ success: false, error: 'Missing required fields' });
-    }
-
-    // Try Resend first if API key is provided
-    const resendApiKey = process.env.RESEND_API_KEY;
-    if (resendApiKey) {
-        try {
-            const resend = new Resend(resendApiKey);
-            const { data, error } = await resend.emails.send({
-                from: 'onboarding@resend.dev',
-                to: 'farazahm54@gmail.com',
-                reply_to: email,
-                subject: `New Portfolio Message from ${name}`,
-                text: `Subject: New Portfolio Message from ${name}\nFrom: ${email}\nMessage:\n${message}\nTime: ${time || new Date().toLocaleString()}\n`
-            });
-
-            if (error) {
-                console.error('Resend Error Response:', error);
-                throw new Error(error.message);
-            }
-
-            console.log('Email sent successfully via Resend API:', data.id);
-            return res.status(200).json({ success: true, message: 'Email sent successfully via Resend' });
-        } catch (resendError) {
-            console.error('Failed to send email via Resend API:', resendError);
-            return res.status(500).json({ 
-                success: false, 
-                error: 'Failed to send email via Resend API.',
-                details: resendError.message 
-            });
-        }
-    }
-
-    // Otherwise, try Gmail SMTP
-    const gmailUser = process.env.GMAIL_USER;
-    const gmailPass = process.env.GMAIL_PASS; // App Password
-
-    if (!gmailUser || !gmailPass) {
-        console.error('SMTP/Resend Error: No environment variables configured (RESEND_API_KEY or GMAIL_USER/GMAIL_PASS missing).');
-        return res.status(500).json({ 
-            success: false, 
-            error: 'Backend unconfigured. Please set RESEND_API_KEY or GMAIL_USER/GMAIL_PASS in Vercel Environment Variables.' 
-        });
-    }
-
-    // Create Transporter for Gmail SMTP
-    const transporter = nodemailer.createTransport({
-        service: 'gmail',
-        host: 'smtp.gmail.com',
-        port: 465,
-        secure: true, // SSL
-        auth: {
-            user: gmailUser,
-            pass: gmailPass
-        }
-    });
-
-    // Verify SMTP connection configuration
-    try {
-        await transporter.verify();
-    } catch (verifyError) {
-        console.error('SMTP Connection/Authentication Error:', verifyError);
-        return res.status(500).json({ 
-            success: false, 
-            error: 'SMTP connection failed. Check your Gmail App Password and username.',
-            details: verifyError.message 
-        });
-    }
-
-    // Email content options
-    const mailOptions = {
-        from: `"${name}" <${gmailUser}>`,
-        to: 'farazahmed54@gmail.com',
-        replyTo: email,
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: 'onboarding@resend.dev',
+        to: TO,
+        reply_to: email,
         subject: `New Portfolio Message from ${name}`,
-        text: `Subject: New Portfolio Message from ${name}\nFrom: ${email}\nMessage:\n${message}\nTime: ${time || new Date().toLocaleString()}\n`
-    };
-
-    // Send Mail
-    try {
-        const info = await transporter.sendMail(mailOptions);
-        console.log('Email sent successfully via Gmail SMTP:', info.messageId);
-        return res.status(200).json({ success: true, message: 'Email sent successfully via Gmail' });
-    } catch (sendError) {
-        console.error('Failed to send email via Gmail SMTP:', sendError);
-        return res.status(500).json({ 
-            success: false, 
-            error: 'Failed to send email via SMTP service.',
-            details: sendError.message 
-        });
-    }
-};
+        text: `From: ${name} <${email}>\nTime: ${time}\n\n${message}\n`,
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!r.ok) throw new Error(`Resend answered ${r.status}: ${await r.text()}`);
+    return res.status(200).json({ success: true });
+  } catch (e) {
+    console.error('Message not sent:', e);
+    return res.status(502).json({ success: false, error: 'The message could not be sent' });
+  }
+}

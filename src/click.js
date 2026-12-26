@@ -1,0 +1,6 @@
+// a small stone-like tap, made on the spot: brighter on things you can press, softer everywhere else
+let c,o,nb;const start=()=>{c=new(window.AudioContext||window.webkitAudioContext)();o=c.createGain();o.gain.value=.5;o.connect(c.destination);nb=c.createBuffer(1,c.sampleRate*.03|0,c.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)};
+const tap=e=>{try{if(!c)start();if(c.state!=='running')c.resume();const hot=!!e.target.closest?.('a,button,input,textarea,label,[role=button],.pn,.cd'),t=c.currentTime+.004,v=hot?.20:.075,f=(hot?1180:760)*(1+(Math.random()-.5)*.05);
+ [[1,1,.075],[2.76,.42,.040],[5.4,.16,.022]].forEach(([m,a,d])=>{const s=c.createOscillator(),g=c.createGain();s.frequency.setValueAtTime(f*m*1.06,t);s.frequency.exponentialRampToValueAtTime(f*m,t+.02);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.0015);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(g).connect(o);s.start(t);s.stop(t+d+.02)});
+ const s=c.createBufferSource(),g=c.createGain(),b=c.createBiquadFilter();s.buffer=nb;b.type='bandpass';b.frequency.value=hot?3400:2100;g.gain.value=v*.55;s.connect(b).connect(g).connect(o);s.start(t)}catch{}};
+addEventListener('click',tap,{capture:true,passive:true});
