@@ -17,7 +17,8 @@ npm run dev
 
 - `src/Intro.jsx`: the opening
 - `src/Cosmos.jsx`: the statue and its hover
-- `src/Golden.jsx`: the golden ratio spiral, with its squares in `intj.js`, `icarus.js`, `chess.js` and `cave.js`
+- `src/Golden.jsx`: the golden ratio spiral, with its squares in `sign.js` (intj), `sisyphus.js` and `chess.js`
+- `src/Library.jsx`: the bookshelf, with the books, covers and lines in `books.js`
 - `src/data.js`: projects and links
 - `src/Lead.jsx`: leadership posters, work and study
 - `src/Extras.jsx`: skills, hobbies, languages

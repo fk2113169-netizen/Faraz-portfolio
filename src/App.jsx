@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';import Lenis from 'lenis';import Cosmos from './Cosmos.jsx';import Golden from './Golden.jsx';import {Skills,Hobbies,Languages} from './Extras.jsx';import Lead,{Past} from './Lead.jsx';import End from './End.jsx';import Intro from './Intro.jsx';import Sound from './Sound.jsx';import {Knot,Tap,Law,Scent,Ride,Lens} from './Scenes.jsx';import {MAIN,REST} from './data';import {P,cl,mx,ss,still,tick,GS,sentence,box,V,first,light,lite,onSize,phone} from './lib';
+import {useEffect,useRef,useState} from 'react';import Lenis from 'lenis';import Cosmos from './Cosmos.jsx';import Golden from './Golden.jsx';import {Skills,Hobbies,Languages} from './Extras.jsx';import Lead,{Past} from './Lead.jsx';import Library from './Library.jsx';import End from './End.jsx';import Intro from './Intro.jsx';import Sound from './Sound.jsx';import {Knot,Tap,Law,Scent,Ride,Lens} from './Scenes.jsx';import {MAIN,REST} from './data';import {P,cl,mx,ss,still,tick,GS,sentence,box,V,first,light,lite,onSize,phone} from './lib';
 import Band from './Band.jsx';import './click.js';
 const SC={knot:Knot,tap:Tap,law:Law,scent:Scent,ride:Ride,lens:Lens};let lenis;
 const go=id=>e=>{e.preventDefault();const t=document.getElementById(id);lenis?lenis.scrollTo(t,{duration:1.6}):t.scrollIntoView({behavior:still?'auto':'smooth'})};
@@ -18,4 +18,4 @@ export default function App(){const[p,setP]=useState(null),nav=useRef(),ly=useRe
  <main><section id="top"><div className="pin"><h1 className="vh">Faraz Ahmed, AI systems engineer</h1><p className="vh" lang="la">Dubito, ergo cogito, ergo sum.</p><Golden/></div></section>
  <Journey open={setP}/><Mirror/><Rest/>
  <Skills/><Lead/><Past/>
- <Hobbies/><Languages/><End/></main><Story p={p} close={()=>setP(null)}/></>}
+ <Hobbies/><Library/><Languages/><End/></main><Story p={p} close={()=>setP(null)}/></>}
