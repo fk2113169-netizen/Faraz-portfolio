@@ -1,4 +1,4 @@
-import F from './knight.frag?raw';import {P,cl,mx,ss,build,dpr} from './lib';
+import F from './knight.frag?raw';import {P,cl,mx,ss,build,dpr,Q,calm} from './lib';
 const DP=()=>dpr(1.5),mob=()=>innerWidth<761;export const HB=['Boxing','Bodybuilding','Cricket','Badminton','Chess','Reading','Photography'];
 export function mount(fg,hl){
 const R=build(fg,F);let g,u,cur=0,pid=0,pk_=1,user=-1e9,q=1,acc=0,fr=0;const J=new Float32Array(51);
@@ -15,6 +15,6 @@ const PO=[
 let now_=null;const flat=p=>[p.hip,p.ch,p.nk,p.hd,...p.A,...p.B,[p.hip[0],p.hip[1],.10],...p.K,[p.hip[0],p.hip[1],-.10],...p.L,p.f].flatMap(a=>[a[0],a[1],a[2]||0]);
 const bt=[...hl.querySelectorAll('button')];const go=i=>{cur=i;bt.forEach((b,k)=>b.setAttribute('aria-pressed',k===i))};go(0);bt.forEach((b,i)=>{b.onpointerenter=b.onclick=b.onfocus=()=>{user=performance.now();go(i)}});let yw=.4,last=0;
 fg.draw=(now,dt)=>{if(!R.ready())return;fg.style.opacity=1;g=R.g;u=R.u;
- acc+=dt;if(++fr===40){if(acc/40>.022&&q>.5)q*=.84;acc=fr=0}const d=Math.min(DP(),1.25)*q,W=fg.clientWidth*d|0,H=fg.clientHeight*d|0;if(fg.width!==W||fg.height!==H){fg.width=W;fg.height=H}
+ acc+=dt;if(++fr===40){if(acc/40>.022&&q>.5)q*=.84;acc=fr=0}const d=Math.min(DP(),1.25)*q*Q.g,W=fg.clientWidth*d|0,H=fg.clientHeight*d|0;if(fg.width!==W||fg.height!==H){fg.width=W;fg.height=H}
  if(now-user>6000&&now-last>3000){last=now;go((cur+1)%7)}if(now-user<6000)last=now;const t=now/1000,to=flat(PO[cur](t));now_=now_||to.slice();const k=1-Math.pow(.0016,dt);for(let i=0;i<51;i++){now_[i]+=(to[i]-now_[i])*k;J[i]=now_[i]}if(pid!==cur){pk_-=dt*6;if(pk_<=0){pk_=0;pid=cur}}else pk_=Math.min(1,pk_+dt*4);
- const base=[-.12,-.95,-.34,-.34,-.40,-.62,-.42][cur],ty=base+(P.at>0?(P.x/innerWidth-.6)*1.1:0)+Math.sin(t*.5)*.10;yw+=(ty-yw)*.07;const m=mob(),sc=m?.185:.335;g.viewport(0,0,W,H);g.uniform2f(u('res'),W,H);g.uniform2f(u('off'),m?-.045:.20*W/H,m?.0:-.415);g.uniform1f(u('scale'),sc);g.uniform1f(u('yaw'),yw);g.uniform1f(u('t'),t);g.uniform1i(u('pid'),pid);g.uniform1f(u('pk'),ss(0,1,pk_));g.uniform3fv(u('J[0]'),J);g.drawArrays(g.TRIANGLES,0,3)};return fg.draw}
+ const base=[-.12,-.95,-.34,-.34,-.40,-.62,-.42][cur],ty=base+(P.at>0?(P.x/innerWidth-.6)*1.1:0)+Math.sin(t*.5)*.10;yw+=(ty-yw)*.07;const m=mob(),sc=m?.185:.335;g.viewport(0,0,W,H);g.uniform2f(u('res'),W,H);g.uniform2f(u('off'),m?-.045:.20*W/H,m?.0:-.415);g.uniform1f(u('scale'),sc);g.uniform1f(u('yaw'),yw);g.uniform1f(u('t'),t);g.uniform1i(u('pid'),pid);g.uniform1f(u('pk'),ss(0,1,pk_));g.uniform3fv(u('J[0]'),J);g.drawArrays(g.TRIANGLES,0,3)};const warm=n=>{if(R.ready())fg.draw(performance.now(),.016);else if(n<40)setTimeout(()=>calm(()=>warm(n+1)),300)};calm(()=>warm(0));return fg.draw}

@@ -1,4 +1,4 @@
-import {useEffect,useRef} from 'react';import {P,cl,mx,ss,still,tick,GS,SQ,T as TL,cam,dpr,lite,box,V as view,spot,onSize} from './lib';
+import {useEffect,useRef} from 'react';import {P,cl,mx,ss,still,tick,GS,SQ,T as TL,cam,dpr,lite,box,V as view,spot,onSize,chip} from './lib';
 import marble from './img/marble.webp';
 const V='attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
 // draws only the statue (see-through around it). The name behind it is real text, and the universe inside the cut is computed per pixel, so nothing is ever stretched.
@@ -33,7 +33,7 @@ void main(){vec2 p=(v-.5)*1.1,u=vec2(0.);for(int i=0;i<8;i++){vec2 d=p-I[i].xy;f
  u+=.00042*vec2(sin(p.y*19.+t*.9)+cos(p.y*31.-t*.6),cos(p.x*17.-t*.8)+sin(p.x*29.+t*.7));vec4 c=texture2D(dye,v-u*dt/1.1);float o=c.r+c.g/255.;
  vec2 d=b-a;float e=0.;for(int i=0;i<3;i++){float n=float(i),w=t*(.55+.13*n)+n*2.2;vec2 c=vec2(cos(w)+.35*sin(w*1.7),sin(w*.83+n))*r*(1.0+.25*sin(t*.7+n*1.9));float h=length(p-a-d*clamp(dot(p-a-c,d)/(dot(d,d)+1e-7),0.,1.)-c)/(r*(.86-.13*n));e+=exp(-h*h*1.1);}e*=1.+.5*(ns(p*15.+t*.3)-.5);
  o=max(o-dt*.0085*(.35+1.3*ns(p*8.+vec2(4.,t*.3))),smoothstep(.06,.62,e)*k);o=clamp(o,0.,1.)*254.99;gl_FragColor=vec4(floor(o)/255.,fract(o),0.,1.);}`;
-export default function Cosmos(){const ref=useRef(),wr=useRef(),nm=useRef(),pic=useRef();useEffect(()=>{const cv=ref.current,g=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:true});document.fonts.load('700 100px Melodrama').catch(()=>{}).finally(()=>nm.current&&(nm.current.dataset.in=1));let W,H,q=1,dead=false,T=null,A,B,DY,mi=0,DN=lite?224:320,b;
+export default function Cosmos(){const ref=useRef(),wr=useRef(),nm=useRef(),pic=useRef();useEffect(()=>{const cv=ref.current,g=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:true});document.fonts.load('700 100px Melodrama').catch(()=>{}).finally(()=>nm.current&&(nm.current.dataset.in=1));if(g)chip(g);let W,H,q=1,dead=false,T=null,A,B,DY,mi=0,DN=lite?224:320,b;
  const place=(h,W,H)=>{let S=spot(W,H).S;if(h>TL.move[0]){const c=cam(h,W,H),r=SQ[0],e=ss(...TL.move,h),G=[(c.X(r[0]+r[2]*.5)-W/2)/H,.5-c.Y(r[1]+r[2]*.515)/H,c.s*r[2]*.94/H];S=S.map((v,i)=>mx(v,G[i],e))}return S};
  let von,no;const step=()=>{const v=cl(view.y/(box(document.getElementById('top')).height-view.H));GS.p=still?v:GS.p+(v-GS.p)*.16;if(Math.abs(v-GS.p)>.45)GS.p=v;if(Math.abs(v-GS.p)<.00003)GS.p=v;const on=GS.p<.62;const o=1-ss(.03,.095,GS.p);if(on!==von)wr.current.style.visibility=(von=on)?'visible':'hidden';if(o!==no)nm.current.style.opacity=no=o;return on};
  // no usable graphics chip: show the statue as a plain picture that still moves with the page

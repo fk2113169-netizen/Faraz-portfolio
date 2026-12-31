@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';import {BOOKS,cover,spine} from './books';import {cl,mx,ss,still,tick,box,V,later,onSize} from './lib';
+import {useEffect,useRef,useState} from 'react';import {BOOKS,cover,spine} from './books';import {cl,mx,ss,still,tick,box,V,later,onSize,calm} from './lib';
 // A shelf that slides under the hand. The book in the middle, or under the pointer, turns out of the row to show its cover; a tap opens it.
 const N=BOOKS.length,TH=62*Math.PI/180;
 export default function Library(){const sec=useRef(),st=useRef(),gr=useRef(),nm=useRef(),dg=useRef(),go=useRef({}),[b,setB]=useState(null);
@@ -9,7 +9,7 @@ export default function Library(){const sec=useRef(),st=useRef(),gr=useRef(),nm=
    const c=gr.current,p=Math.min(2,devicePixelRatio||1),w=c.width=c.clientWidth*p,h=c.height=c.clientHeight*p,x=c.getContext('2d');let s=9;const R=()=>(s=s*16807%2147483647)/2147483647;x.fillStyle=x.strokeStyle='#16141a';x.fillRect(0,0,w,3*p);x.fillRect(0,15*p,w,1.6*p);x.lineCap='round';for(let i=0;i<2;i++)for(let u=-R()*80*p;u<w;){const l=(60+R()*220)*p;x.lineWidth=1.1*p;x.beginPath();x.moveTo(u,(7+i*4)*p);x.lineTo(u+l,(7+i*4)*p);x.stroke();u+=l+(6+R()*40)*p}for(let i=0;i<9;i++){const f=1-i/9;for(let u=-R()*90*p;u<w;){const l=(30+R()*150)*p;if(R()<.15+f*.6){x.lineWidth=(.6+1.7*f*f)*p;x.beginPath();x.moveTo(u,(23+i*6)*p);x.lineTo(u+l,(23+i*6)*p);x.stroke()}u+=l+(8+R()*30)*p}}};
   lay();const off=onSize(lay);
   // spines are drawn once, a few at a time, so nothing stutters
-  const fonts=document.fonts.load('600 40px Melodrama').catch(()=>{});const paint=async()=>{await fonts;for(let i=0;i<N;i++){const h=IN[i].children[0];h.replaceChildren(spine(BOOKS[i]));if(i%3===2)await new Promise(r=>setTimeout(r,16))}ready=true};
+  const fonts=document.fonts.load('600 40px Melodrama').catch(()=>{});let left=N;const jobs=BOOKS.map((q,i)=>()=>{IN[i].children[0].replaceChildren(spine(q));if(!--left){ready=true;calm(()=>face(0))}});let queued=[];fonts.then(()=>later(()=>{queued=jobs.map(f=>calm(f))},2500));const paint=async()=>{await fonts;for(const f of queued.length?queued:jobs.map(f=>calm(f))){f();await new Promise(r=>requestAnimationFrame(r))}};
   const face=i=>{const h=IN[i].children[1];if(!h.firstChild&&ready)h.append(cover(BOOKS[i]))};
   // the first book stands at the left edge, the last towards the right; in between the place moves along with the row
   const L0=()=>W*(W<760?.05:.032),run=()=>W*(W<760?.37:.60),A=()=>base[0].x+base[0].w/2,Z=()=>base[N-1].x+base[N-1].w/2,mid=()=>L0()+base[0].w/2+run()*cl((pos-A())/(Z()-A())),gain=()=>1/(1-run()/(Z()-A())),lim=q=>cl(q,base[0].x+base[0].w/2,base[N-1].x+base[N-1].w/2),near=q=>{let k=0;for(let i=1;i<N;i++)if(Math.abs(base[i].x+base[i].w/2-q)<Math.abs(base[k].x+base[k].w/2-q))k=i;return k};
@@ -19,7 +19,7 @@ export default function Library(){const sec=useRef(),st=useRef(),gr=useRef(),nm=
   const wheel=e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();hov=-1;aim=null;pos=lim(pos+e.deltaX*gain());clearTimeout(wheel.t);wheel.t=setTimeout(()=>to(near(pos)),140)};
   const over=e=>{if(e.pointerType!=='mouse'||drag)return;const k=E.indexOf(e.target.closest?.('.lb-bk'));if(k>=0)hov=k},out=()=>{hov=-1};
   el.addEventListener('pointerdown',down);addEventListener('pointermove',move,{passive:true});addEventListener('pointerup',up);addEventListener('pointercancel',up);el.addEventListener('wheel',wheel,{passive:false});el.addEventListener('pointerover',over);el.addEventListener('pointerleave',out);
-  let last=0,sx=0,said=-1;const stop=tick(now=>{const r=box(sec.current);if(!made&&r.top<V.H*2.2){made=true;later(paint,60)}const dt=Math.min(3,(now-last)/16.7||1);last=now;if(r.top>V.H+40||r.bottom<-40||document.hidden)return;
+  let last=0,sx=0,said=-1;const stop=tick(now=>{const r=box(sec.current);if(!made&&r.top<V.H*1.15){made=true;later(paint,60)}const dt=Math.min(3,(now-last)/16.7||1);last=now;if(r.top>V.H+40||r.bottom<-40||document.hidden)return;
    if(aim!==null&&!drag){const k=still?1:1-Math.pow(.87,dt);pos+=(aim-pos)*k;if(Math.abs(aim-pos)<.3){pos=aim;aim=null}}
    // the row comes in from the right as the section arrives
    const inn=still?0:(1-ss(0,.85,cl((V.H-r.top)/V.H)))*W*.45;cur=hov>=0?hov:near(pos);const k=still?1:1-Math.pow(.84,dt);let acc=0;const X0=mid()-pos+inn;

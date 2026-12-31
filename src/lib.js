@@ -4,8 +4,8 @@ export const P={x:innerWidth*.7,y:innerHeight*.4,at:-1e9,in:false};
 addEventListener('pointermove',e=>{P.x=e.clientX;P.y=e.clientY;P.at=performance.now();P.in=true},{passive:true});
 document.documentElement.addEventListener('pointerleave',()=>P.in=false);for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerType!=='mouse')P.in=false});
 /* weak phones and laptops start lighter; anything that still struggles is made lighter while it runs */
-const n_=navigator;export const lite=(n_.hardwareConcurrency||8)<=4||(n_.deviceMemory||8)<=4||!!n_.connection?.saveData;export const Q={k:lite?.8:1};export const phone=matchMedia('(pointer:coarse)').matches;export const dpr=m=>Math.max(.6,Math.min(devicePixelRatio||1,lite?Math.min(m,1.25):phone?Math.min(m,1.5):m)*Q.k);
-let gl_=0,ga=0,gn=0;const watch=n=>{const d=n-gl_;gl_=n;if(d>0&&d<250){ga+=d;if(++gn===50){if(ga/50>23&&Q.k>.55)Q.k=Math.max(.55,Q.k*.85);ga=gn=0}}};
+const n_=navigator;export const lite=(n_.hardwareConcurrency||8)<=4||(n_.deviceMemory||8)<=4||!!n_.connection?.saveData;export const Q={k:lite?.8:1,g:1};/* chips built into the processor get slightly smaller 3D pictures; the browser scales them up */export const chip=g=>{try{const e=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER));if(!phone&&/Intel|Iris|UHD|Radeon\(TM\) (Vega |RX Vega )?\d* ?Graphics|Radeon\(TM\) Graphics/i.test(n)&&!/Arc/i.test(n))Q.g=.8}catch{}};export const phone=matchMedia('(pointer:coarse)').matches;export const dpr=m=>Math.max(.6,Math.min(devicePixelRatio||1,lite?Math.min(m,1.25):phone?Math.min(m,1.5):m)*Q.k);
+let gl_=0,ga=0,gn=0;const watch=n=>{const d=n-gl_;gl_=n;if(d>0&&d<250){ga+=d;if(++gn===50){if(ga/50>19.5&&Q.k>.55)Q.k=Math.max(.55,Q.k*.85);ga=gn=0}}};
 /* sizes are measured once and remembered until the layout really changes, so a frame never has to stop and re-measure the page */
 export const V={y:0,n:0,ver:0,W:innerWidth,H:innerHeight},first={f:null};
 /* the height with the phone's address bar hidden. It stays the same while the bar slides in and out, so scrolling never rebuilds anything */
@@ -16,6 +16,8 @@ const seen=new WeakMap(),io=new IntersectionObserver(l=>l.forEach(x=>seen.set(x.
 export const light=()=>lite||Q.k<.8;
 /* while the opening plays the page underneath rests, and the heavy drawings wait until it is over */
 const wt=[];export const hold={on:document.documentElement.classList.contains('intro'),busy:document.documentElement.classList.contains('intro'),go(){hold.on=false},end(){hold.on=hold.busy=false;wt.splice(0).forEach(([f,ms])=>setTimeout(f,ms*.3))}};export const later=(f,ms)=>hold.busy?(wt.push([f,ms]),0):setTimeout(f,ms);
+/* heavy preparation, one piece at a time, while nobody is scrolling. now() finishes a job early when its section is already close */
+const jobs=[];let jy=-1,js=0,jr=false;const jrun=()=>{const n=performance.now();if(scrollY!==jy){jy=scrollY;js=n}if(!hold.busy&&!document.hidden&&n-js>220)jobs.shift()?.();if(jobs.length)setTimeout(()=>('requestIdleCallback'in window?requestIdleCallback(jrun,{timeout:400}):jrun()),30);else jr=false};export const calm=f=>{let d=false;const g=()=>{if(!d){d=true;f()}};jobs.push(g);if(!jr){jr=true;later(jrun,900)}return g};
 /* where the statue stands when the page is at the top */
 export const spot=(W,H)=>{const as=W/H,mob=as<.8,/* on phones the statue starts under the words */k=Math.min(.72,as*1.46,1-(84+2.08*Math.min(W*.255,H*.12))/H),S=[mob?.02:as*.19,mob?-.5+k*.5-.01:-.066,mob?k:.93],h=S[2]*H;return{S,x:W/2+S[0]*H-h*.375,y:H*(.5-S[1])-h/2,w:h*.75,h}};
 const subs=new Set();let on=false;export function tick(f){subs.add(f);if(!on){on=true;const k=n=>{if(hold.on){requestAnimationFrame(k);return}if(!hold.busy)watch(n);first.f?.(n);V.y=scrollY;V.n++;subs.forEach(s=>s(n));requestAnimationFrame(k)};requestAnimationFrame(k)}return()=>subs.delete(f)}
